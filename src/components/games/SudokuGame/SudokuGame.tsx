@@ -631,13 +631,15 @@ export default function SudokuGame({ playerName, setPlayerName, hydrated }: Sudo
       )}
 
       {/* Action Controls */}
-      <div className="flex items-center justify-between gap-3 mt-1">
+      <div className="flex items-center justify-between gap-2.5 mt-1 w-full max-w-[340px] mx-auto">
         {/* Leave game */}
         <button
           onClick={handleLeaveGame}
-          className="px-4 py-2.5 rounded-xl border border-subtle bg-surface/20 text-xs font-semibold text-secondary hover:bg-surface/40 hover:text-foreground cursor-pointer transition-all active:scale-95 flex-1 text-center"
+          className="h-10 px-2 flex items-center justify-center gap-1.5 rounded-xl border border-subtle bg-surface/20 text-xs font-semibold text-secondary hover:bg-surface/40 hover:text-foreground cursor-pointer transition-all active:scale-95 flex-1 whitespace-nowrap"
         >
-          🏳️ Leave Game
+          <span>🏳️</span>
+          <span className="hidden sm:inline">Leave Game</span>
+          <span className="sm:hidden">Leave</span>
         </button>
 
         {!isWon ? (
@@ -646,30 +648,33 @@ export default function SudokuGame({ playerName, setPlayerName, hydrated }: Sudo
             <button
               onClick={handleGetHint}
               disabled={hintsUsed >= 3}
-              className={`px-4 py-2.5 rounded-xl border text-xs font-semibold cursor-pointer transition-all active:scale-95 flex-1 text-center flex items-center justify-center gap-1 ${
+              className={`h-10 px-2 flex items-center justify-center gap-1.5 rounded-xl border text-xs font-semibold cursor-pointer transition-all active:scale-95 flex-1 whitespace-nowrap ${
                 hintsUsed >= 3
                   ? "bg-surface/10 border-subtle text-muted cursor-not-allowed opacity-50"
                   : "bg-emerald-500/10 border-emerald-500/20 text-emerald-300 hover:bg-emerald-500/20 hover:border-emerald-500/40"
               }`}
             >
-              💡 Hint
+              <span>💡</span>
+              <span>Hint</span>
             </button>
 
             {/* Submit */}
             <button
               onClick={handleSubmitGame}
-              className="btn-primary py-2.5 px-4 text-xs flex-1 text-center font-bold"
+              className="h-10 px-2 flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white font-bold cursor-pointer transition-all active:scale-95 flex-1 hover:shadow-md hover:shadow-indigo-500/15 whitespace-nowrap border-none"
             >
-              🚀 Submit
+              <span>🚀</span>
+              <span>Submit</span>
             </button>
           </>
         ) : (
           /* Play Again on Win */
           <button
             onClick={handleLeaveGame}
-            className="btn-primary py-2.5 px-4 text-xs flex-1 text-center font-bold"
+            className="h-10 px-2 flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white font-bold cursor-pointer transition-all active:scale-95 flex-1 hover:shadow-md hover:shadow-indigo-500/15 whitespace-nowrap border-none"
           >
-            🔄 New Game
+            <span>🔄</span>
+            <span>New Game</span>
           </button>
         )}
       </div>
