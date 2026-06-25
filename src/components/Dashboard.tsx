@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import DiceGame from "./games/DiceGame/DiceGame";
 import CoinFlipGame from "./games/CoinFlipGame/CoinFlipGame";
 import RpsGame from "./games/RpsGame/RpsGame";
+import SudokuGame from "./games/SudokuGame/SudokuGame";
 import Guestbook from "./Guestbook";
 import CommentsSidebar from "./CommentsSidebar";
 import ThemeToggle from "./common/ThemeToggle";
@@ -16,7 +17,7 @@ export interface Comment {
   timestamp: Date;
 }
 
-type GameId = "dice" | "coin" | "rps";
+type GameId = "dice" | "coin" | "rps" | "sudoku";
 
 export default function Dashboard() {
   const { name: playerName, setName: setPlayerName, hydrated } = usePlayerName();
@@ -64,6 +65,20 @@ export default function Dashboard() {
     { id: "dice" as const, name: "Dice Duel", icon: "🎲", desc: "Dice vs Computer" },
     { id: "coin" as const, name: "Coin Flipper", icon: "👑", desc: "Toss & Prediction Streaks" },
     { id: "rps" as const, name: "RPS Duel", icon: "✂️", desc: "Rock Paper Scissors vs CPU" },
+    {
+      id: "sudoku" as const,
+      name: "Sudoku Quest",
+      icon: (
+        <svg className="w-5 h-5 inline-block text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+          <line x1="9" y1="3" x2="9" y2="21" />
+          <line x1="15" y1="3" x2="15" y2="21" />
+          <line x1="3" y1="9" x2="21" y2="9" />
+          <line x1="3" y1="15" x2="21" y2="15" />
+        </svg>
+      ),
+      desc: "Classic Sudoku Puzzle"
+    },
   ];
 
   return (
@@ -96,7 +111,7 @@ export default function Dashboard() {
         <div className="card-glass p-3 mb-6 flex flex-col gap-2">
           <div className="flex items-center justify-between px-2">
             <span className="text-[10px] font-bold text-muted uppercase tracking-wider">Select Game Mode</span>
-            <span className="text-[9px] text-dimmed font-mono">3 Active Arenas</span>
+            <span className="text-[9px] text-dimmed font-mono">4 Active Arenas</span>
           </div>
           <div className="h-px bg-gradient-to-r from-transparent via-subtle to-transparent mb-1" />
           
@@ -147,6 +162,13 @@ export default function Dashboard() {
               )}
               {activeGame === "rps" && (
                 <RpsGame
+                  playerName={playerName}
+                  setPlayerName={setPlayerName}
+                  hydrated={hydrated}
+                />
+              )}
+              {activeGame === "sudoku" && (
+                <SudokuGame
                   playerName={playerName}
                   setPlayerName={setPlayerName}
                   hydrated={hydrated}
