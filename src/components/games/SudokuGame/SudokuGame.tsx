@@ -326,61 +326,108 @@ export default function SudokuGame({ playerName, setPlayerName, hydrated }: Sudo
   // Pre-game Setup Screen
   if (!gameActive) {
     return (
-      <div className="card-glass p-6 flex flex-col gap-6 min-h-[420px] justify-between text-center relative overflow-hidden fade-in-up">
-        {/* Title */}
-        <div className="flex flex-col items-center gap-2 mt-4">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-3xl shadow-xl shadow-indigo-500/20">
-            {/* SVG Grid puzzle Icon */}
-            <svg className="w-9 h-9 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-              <line x1="9" y1="3" x2="9" y2="21" />
-              <line x1="15" y1="3" x2="15" y2="21" />
-              <line x1="3" y1="9" x2="21" y2="9" />
-              <line x1="3" y1="15" x2="21" y2="15" />
-            </svg>
+      <div className="card-glass p-6 flex flex-col gap-5 min-h-[420px]">
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-lg shadow-lg shadow-indigo-500/20 text-white">
+              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                <line x1="9" y1="3" x2="9" y2="21" />
+                <line x1="15" y1="3" x2="15" y2="21" />
+                <line x1="3" y1="9" x2="21" y2="9" />
+                <line x1="3" y1="15" x2="21" y2="15" />
+              </svg>
+            </div>
+            <div>
+              <h2 className="text-lg font-semibold text-foreground">Sudoku Quest</h2>
+              <div className="text-xs text-muted flex items-center gap-1">
+                <span>Playing as</span>
+                {isEditingName ? (
+                  <div className="flex items-center gap-1">
+                    <input
+                      ref={nameInputRef}
+                      className="inline-name-input text-xs font-semibold text-indigo-300 bg-transparent border-b border-indigo-500 focus:outline-none w-24"
+                      value={editNameValue}
+                      onChange={(e) => setEditNameValue(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") commitEditingName();
+                        if (e.key === "Escape") setIsEditingName(false);
+                      }}
+                      onBlur={commitEditingName}
+                      maxLength={24}
+                    />
+                    <button
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        setIsEditingName(false);
+                      }}
+                      className="text-[9px] hover:scale-110 transition-transform cursor-pointer select-none px-0.5"
+                      title="Cancel editing"
+                    >
+                      ❌
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={startEditingName}
+                    className="font-semibold text-indigo-300 hover:text-indigo-200 transition-colors cursor-pointer border-b border-dashed border-transparent hover:border-indigo-400/50 flex items-center gap-1"
+                    title="Click to edit name"
+                  >
+                    <span>{playerName}</span>
+                    <span className="text-[10px] opacity-70">✏️</span>
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
-          <h2 className="text-xl font-bold tracking-tight text-foreground mt-2">Sudoku Quest</h2>
-          <p className="text-xs text-muted max-w-[280px]">
-            Fill the 9x9 grid with numbers 1 to 9 so that every row, column, and 3x3 block contains each digit exactly once.
-          </p>
         </div>
 
-        {/* Difficulty Selection */}
-        <div className="flex flex-col gap-3 px-4">
-          <span className="text-[10px] font-bold text-muted uppercase tracking-wider">Select Difficulty</span>
-          <div className="grid grid-cols-3 gap-2">
-            {["easy", "medium", "hard"].map((d) => (
-              <button
-                key={d}
-                onClick={() => setDifficulty(d)}
-                className={`py-2 rounded-xl text-xs font-semibold capitalize border cursor-pointer transition-all ${
-                  difficulty === d
-                    ? "bg-indigo-500/20 border-indigo-500 text-indigo-300 shadow-sm"
-                    : "bg-surface/30 border-subtle hover:border-indigo-500/35 hover:bg-surface/50 text-secondary"
-                }`}
-              >
-                {d}
-              </button>
-            ))}
+        {/* Setup Content */}
+        <div className="flex-1 flex flex-col justify-around text-center py-4 fade-in-up">
+          <div className="flex flex-col items-center gap-2 mt-2">
+            <p className="text-xs text-muted max-w-[320px] mx-auto">
+              Fill the 9x9 grid with numbers 1 to 9 so that every row, column, and 3x3 block contains each digit exactly once.
+            </p>
           </div>
-        </div>
 
-        {/* Action Button */}
-        <div className="mb-4">
-          <button
-            onClick={() => handleStartGame(difficulty)}
-            disabled={isLoading}
-            className="btn-primary w-full max-w-[280px] flex items-center justify-center gap-2 mx-auto"
-          >
-            {isLoading ? (
-              <>
-                <span className="spinner" />
-                <span>Loading Puzzle...</span>
-              </>
-            ) : (
-              "🧩 Start Quest"
-            )}
-          </button>
+          {/* Difficulty Selection */}
+          <div className="flex flex-col gap-3 px-4 max-w-[300px] mx-auto w-full">
+            <span className="text-[10px] font-bold text-muted uppercase tracking-wider">Select Difficulty</span>
+            <div className="grid grid-cols-3 gap-2">
+              {["easy", "medium", "hard"].map((d) => (
+                <button
+                  key={d}
+                  onClick={() => setDifficulty(d)}
+                  className={`py-2 rounded-xl text-xs font-semibold capitalize border cursor-pointer transition-all ${
+                    difficulty === d
+                      ? "bg-indigo-500/20 border-indigo-500 text-indigo-300 shadow-sm"
+                      : "bg-surface/30 border-subtle hover:border-indigo-500/35 hover:bg-surface/50 text-secondary"
+                  }`}
+                >
+                  {d}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Action Button */}
+          <div className="mt-4">
+            <button
+              onClick={() => handleStartGame(difficulty)}
+              disabled={isLoading}
+              className="btn-primary w-full max-w-[260px] flex items-center justify-center gap-2 mx-auto"
+            >
+              {isLoading ? (
+                <>
+                  <span className="spinner" />
+                  <span>Loading Puzzle...</span>
+                </>
+              ) : (
+                "🧩 Start Quest"
+              )}
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -452,11 +499,11 @@ export default function SudokuGame({ playerName, setPlayerName, hydrated }: Sudo
       : "";
 
   return (
-    <div className="card-glass p-5 flex flex-col gap-4 min-h-[420px] fade-in-up">
+    <div className="card-glass p-6 flex flex-col gap-5 min-h-[420px] fade-in-up">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-lg shadow-md shadow-indigo-500/15 text-white">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-lg shadow-lg shadow-indigo-500/20 text-white">
             <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
               <line x1="9" y1="3" x2="9" y2="21" />
@@ -466,14 +513,14 @@ export default function SudokuGame({ playerName, setPlayerName, hydrated }: Sudo
             </svg>
           </div>
           <div>
-            <h2 className="text-sm font-bold text-foreground">Sudoku Quest</h2>
-            <div className="text-[10px] text-muted flex items-center gap-1">
+            <h2 className="text-lg font-semibold text-foreground">Sudoku Quest</h2>
+            <div className="text-xs text-muted flex items-center gap-1">
               <span>Playing as</span>
               {isEditingName ? (
                 <div className="flex items-center gap-1">
                   <input
                     ref={nameInputRef}
-                    className="inline-name-input text-[10px] font-semibold text-indigo-300 bg-transparent border-b border-indigo-500 focus:outline-none w-20"
+                    className="inline-name-input text-xs font-semibold text-indigo-300 bg-transparent border-b border-indigo-500 focus:outline-none w-24"
                     value={editNameValue}
                     onChange={(e) => setEditNameValue(e.target.value)}
                     onKeyDown={(e) => {
@@ -483,15 +530,25 @@ export default function SudokuGame({ playerName, setPlayerName, hydrated }: Sudo
                     onBlur={commitEditingName}
                     maxLength={24}
                   />
+                  <button
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      setIsEditingName(false);
+                    }}
+                    className="text-[9px] hover:scale-110 transition-transform cursor-pointer select-none px-0.5"
+                    title="Cancel editing"
+                  >
+                    ❌
+                  </button>
                 </div>
               ) : (
                 <button
                   onClick={startEditingName}
-                  className="font-semibold text-indigo-300 hover:text-indigo-200 transition-colors cursor-pointer flex items-center gap-0.5"
+                  className="font-semibold text-indigo-300 hover:text-indigo-200 transition-colors cursor-pointer border-b border-dashed border-transparent hover:border-indigo-400/50 flex items-center gap-1"
                   title="Click to edit name"
                 >
                   <span>{playerName}</span>
-                  <span className="text-[9px] opacity-70">✏️</span>
+                  <span className="text-[10px] opacity-70">✏️</span>
                 </button>
               )}
             </div>
@@ -500,11 +557,11 @@ export default function SudokuGame({ playerName, setPlayerName, hydrated }: Sudo
 
         <div className="flex items-center gap-2">
           {/* Difficulty Badge */}
-          <span className="px-2 py-0.5 rounded-md text-[9px] font-bold capitalize bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+          <span className="px-2 py-1 rounded-lg text-xs font-mono bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 capitalize">
             {difficulty}
           </span>
           {/* Hints Counter */}
-          <span className={`px-2 py-0.5 rounded-md text-[9px] font-bold border ${
+          <span className={`px-2 py-1 rounded-lg text-xs font-mono border ${
             hintsUsed >= 3 
               ? "bg-surface/30 border-subtle text-muted" 
               : "bg-emerald-500/10 text-emerald-300 border-emerald-500/20"
@@ -516,7 +573,7 @@ export default function SudokuGame({ playerName, setPlayerName, hydrated }: Sudo
 
       {/* Validation Message Banner */}
       {statusMessage.text && (
-        <div className={`${bannerClass} rounded-xl px-3 py-2.5 text-xs font-medium text-center fade-in-up`}>
+        <div className={`${bannerClass} rounded-xl px-4 py-3 text-sm font-medium text-center fade-in-up`}>
           {statusMessage.text}
         </div>
       )}
