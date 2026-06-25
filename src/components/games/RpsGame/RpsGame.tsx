@@ -161,7 +161,7 @@ export default function RpsGame({ playerName, setPlayerName, hydrated }: RpsGame
   return (
     <div className="card-glass p-6 flex flex-col gap-5 min-h-[420px]">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-0">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-lg shadow-lg shadow-indigo-500/20">
             ✂️
@@ -208,7 +208,7 @@ export default function RpsGame({ playerName, setPlayerName, hydrated }: RpsGame
             </div>
           </div>
         </div>
-        <div className="flex gap-2 text-xs font-mono">
+        <div className="flex gap-2 text-xs font-mono self-start sm:self-auto">
           <span className="px-2 py-1 rounded-lg bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
             You: {scores.player}
           </span>

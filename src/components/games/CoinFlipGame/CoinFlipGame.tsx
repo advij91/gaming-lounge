@@ -99,7 +99,7 @@ export default function CoinFlipGame({ playerName, setPlayerName, hydrated }: Co
   return (
     <div className="card-glass p-6 flex flex-col gap-5 min-h-[420px]">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-0">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-yellow-600 flex items-center justify-center text-lg shadow-lg shadow-amber-500/20">
             👑
@@ -146,7 +146,7 @@ export default function CoinFlipGame({ playerName, setPlayerName, hydrated }: Co
             </div>
           </div>
         </div>
-        <div className="flex gap-2 text-xs font-mono">
+        <div className="flex gap-2 text-xs font-mono self-start sm:self-auto">
           <span className="px-2 py-1 rounded-lg bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
             Wins: {scores.wins}
           </span>
