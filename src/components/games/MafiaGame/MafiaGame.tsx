@@ -1307,15 +1307,33 @@ export default function MafiaGame({ playerName, setPlayerName, hydrated }: Mafia
               : "bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/20 text-emerald-700 dark:text-emerald-350"
           }`}>
             {dayResolutionVictimId ? (
-              <div className="flex flex-col items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-600 dark:text-rose-450 animate-pulse">
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-                <h4 className="text-base font-black tracking-widest">{dayResolutionBanner}</h4>
-                <p className="text-[10px] text-muted font-mono leading-tight">The town has spoken. They are now out of the game.</p>
-              </div>
+              (() => {
+                const victim = players.find(p => p.id === dayResolutionVictimId);
+                return (
+                  <div className="flex flex-col items-center gap-3">
+                    <div className="w-12 h-12 rounded-full bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-600 dark:text-rose-450 animate-pulse">
+                      <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                    </div>
+                    <h4 className="text-base font-black tracking-widest">{dayResolutionBanner}</h4>
+                    {victim && (
+                      <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold uppercase ${
+                        victim.role === "Mafia"
+                          ? "bg-rose-500/15 text-rose-700 dark:text-[#FF4D6D] border border-rose-500/25"
+                          : victim.role === "Doctor"
+                          ? "bg-cyan-500/15 text-cyan-700 dark:text-[#00B4D8] border border-cyan-500/25"
+                          : victim.role === "Detective"
+                          ? "bg-purple-500/15 text-purple-700 dark:text-purple-400 border border-purple-500/25"
+                          : "bg-surface text-secondary border border-subtle"
+                      }`}>
+                        Role: {victim.role}
+                      </span>
+                    )}
+                    <p className="text-[10px] text-muted font-mono leading-tight">The town has spoken. They are now out of the game.</p>
+                  </div>
+                );
+              })()
             ) : (
               <div className="flex flex-col items-center gap-3">
                 <div className="w-12 h-12 rounded-full bg-emerald-550/10 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
