@@ -156,13 +156,40 @@ export default function ImposterGame({ playerName, setPlayerName, hydrated }: Im
     setLoadingWord(true);
 
     try {
-      const res = await fetch("/api/word");
+      // Load used words from localStorage
+      let usedWords: string[] = [];
+      const savedUsedWords = localStorage.getItem("imposter_used_words");
+      if (savedUsedWords) {
+        try {
+          usedWords = JSON.parse(savedUsedWords);
+          if (!Array.isArray(usedWords)) usedWords = [];
+        } catch {
+          usedWords = [];
+        }
+      }
+
+      const res = await fetch("/api/word", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ usedWords }),
+      });
+
       if (!res.ok) {
         throw new Error("API call failed");
       }
       const data = await res.json();
+      const newWord = data.word.toUpperCase();
       setCategory(data.category);
-      setSecretWord(data.word);
+      setSecretWord(newWord);
+
+      // Add to used words, keeping it unique and capped at 200
+      const updatedUsedWords = [...usedWords.filter((w) => w.toUpperCase() !== newWord), newWord];
+      if (updatedUsedWords.length > 200) {
+        updatedUsedWords.shift(); // Remove the oldest word
+      }
+      localStorage.setItem("imposter_used_words", JSON.stringify(updatedUsedWords));
 
       // Randomly assign imposters
       const imposterIndices = new Set<number>();
@@ -178,7 +205,7 @@ export default function ImposterGame({ playerName, setPlayerName, hydrated }: Im
         return {
           name,
           role: isImposter ? "IMPOSTER" : "NORMAL",
-          word: isImposter ? "IMPOSTER" : data.word,
+          word: isImposter ? "IMPOSTER" : newWord,
         };
       });
 

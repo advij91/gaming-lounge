@@ -50,6 +50,7 @@ export default function MafiaGame({ playerName, setPlayerName, hydrated }: Mafia
 
   const [viewingIndex, setViewingIndex] = useState<number>(0);
   const [isCardRevealed, setIsCardRevealed] = useState<boolean>(false);
+  const [isPressed, setIsPressed] = useState<boolean>(false);
   const [resolutionBanner, setResolutionBanner] = useState<string>("");
   const [resolutionVictimId, setResolutionVictimId] = useState<string | null>(null);
   
@@ -301,6 +302,7 @@ export default function MafiaGame({ playerName, setPlayerName, hydrated }: Mafia
   // Move to next player in card distribution
   const nextDistributionCard = () => {
     setIsCardRevealed(false);
+    setIsPressed(false);
     if (viewingIndex < players.length - 1) {
       setViewingIndex((prev) => prev + 1);
     } else {
@@ -525,29 +527,28 @@ export default function MafiaGame({ playerName, setPlayerName, hydrated }: Mafia
       <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/5 dark:bg-[#00B4D8]/5 rounded-full blur-3xl pointer-events-none"></div>
       <div className="absolute bottom-0 left-0 w-64 h-64 bg-rose-500/5 dark:bg-[#FF4D6D]/5 rounded-full blur-3xl pointer-events-none"></div>
 
-      {/* ── Consistent Header (Matches Imposter Hunt layout) ── */}
-      <div className="flex items-center justify-between border-b border-subtle pb-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00B4D8] to-indigo-600 flex items-center justify-center text-lg shadow-md shadow-indigo-500/10">
-            🕵️‍♂️
+      {/* ── Consistent Header ── */}
+      <div className="flex items-center justify-between gap-3 border-b border-subtle pb-4">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-[#00B4D8] to-[#FF4D6D] flex items-center justify-center text-lg shadow-md shadow-[#00B4D8]/10">
+            🎭
           </div>
-          <div>
-            <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
+          <div className="min-w-0 flex flex-col xs:flex-row xs:items-center gap-1 xs:gap-2">
+            <h2 className="text-base sm:text-lg font-semibold text-foreground truncate whitespace-nowrap">
               Mafia Master
-              {phase !== "LOBBY" && phase !== "GAME_OVER" && (
-                <span className="text-[10px] bg-[#FF4D6D]/15 text-[#FF4D6D] border border-[#FF4D6D]/20 px-2 py-0.5 rounded font-mono font-bold">
-                  Day {dayNumber}
-                </span>
-              )}
             </h2>
-            <p className="text-xs text-muted">Organizer-led physical gameplay session</p>
+            {phase !== "LOBBY" && phase !== "GAME_OVER" && (
+              <span className="text-[9px] bg-rose-500/10 dark:bg-[#FF4D6D]/15 text-rose-600 dark:text-[#FF4D6D] border border-rose-500/20 dark:border-[#FF4D6D]/20 px-1.5 py-0.5 rounded font-mono font-bold whitespace-nowrap self-start xs:self-auto">
+                Day {dayNumber}
+              </span>
+            )}
           </div>
         </div>
 
         {phase !== "LOBBY" && (
           <button
             onClick={() => setIsCloseModalOpen(true)}
-            className="text-xs px-3 py-1.5 border border-rose-500/35 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 rounded-xl transition-all font-semibold cursor-pointer"
+            className="text-xs px-3 py-1.5 border border-rose-500/35 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 rounded-xl transition-all font-semibold cursor-pointer shrink-0 whitespace-nowrap"
           >
             Exit Game
           </button>
@@ -684,19 +685,37 @@ export default function MafiaGame({ playerName, setPlayerName, hydrated }: Mafia
           </div>
 
           <p className="text-xs text-muted text-center max-w-xs">
-            Pass the device to {players[viewingIndex]?.name}. Tap the card to privately view your secret role.
+            Pass the device to {players[viewingIndex]?.name}. Press and hold the card to privately view your secret role.
           </p>
 
           {/* Secure Card Container */}
-          <div
-            onClick={() => setIsCardRevealed(true)}
-            className={`w-full max-w-sm h-80 rounded-2xl flex flex-col items-center justify-center gap-4 border select-none transition-all duration-500 cursor-pointer outline-none ${
-              isCardRevealed
-                ? "bg-surface border-subtle shadow-lg shadow-indigo-500/5 rotate-0"
+          <button
+            onMouseDown={() => setIsPressed(true)}
+            onMouseUp={() => setIsPressed(false)}
+            onMouseLeave={() => setIsPressed(false)}
+            onTouchStart={(e) => {
+              e.preventDefault();
+              setIsPressed(true);
+            }}
+            onTouchEnd={() => setIsPressed(false)}
+            onKeyDown={(e) => {
+              if (e.key === " " || e.key === "Enter") {
+                e.preventDefault();
+                setIsPressed(true);
+              }
+            }}
+            onKeyUp={(e) => {
+              if (e.key === " " || e.key === "Enter") {
+                setIsPressed(false);
+              }
+            }}
+            className={`w-full max-w-sm h-80 rounded-2xl flex flex-col items-center justify-center gap-4 border select-none transition-all duration-300 cursor-pointer outline-none focus:ring-2 focus:ring-indigo-500/50 ${
+              isPressed
+                ? "bg-surface border-subtle shadow-lg shadow-indigo-500/5 scale-98"
                 : "bg-[#FF4D6D] border-[#FF4D6D]/40 text-white shadow-lg shadow-[#FF4D6D]/15 hover:shadow-[#FF4D6D]/30 hover:-translate-y-1"
             }`}
           >
-            {isCardRevealed ? (
+            {isPressed ? (
               <div className="flex flex-col items-center gap-4 animate-fade-in px-4 text-center">
                 <span className="text-[10px] font-bold text-indigo-500 dark:text-[#00B4D8] uppercase tracking-widest font-mono">
                   Your Role
@@ -722,6 +741,9 @@ export default function MafiaGame({ playerName, setPlayerName, hydrated }: Mafia
                     <p className="text-slate-500 font-semibold">You are the town. Share info, discuss, and vote out the Mafia during the day.</p>
                   )}
                 </div>
+                <span className="text-[9px] text-muted italic mt-2">
+                  Release to hide role
+                </span>
               </div>
             ) : (
               <div className="flex flex-col items-center gap-3 text-center text-white">
@@ -730,24 +752,22 @@ export default function MafiaGame({ playerName, setPlayerName, hydrated }: Mafia
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                   </svg>
                 </div>
-                <span className="text-sm font-extrabold uppercase tracking-wider">
-                  Tap to Reveal
+                <span className="text-xs font-semibold text-white mt-2">
+                  Press & Hold to Reveal
                 </span>
               </div>
             )}
-          </div>
+          </button>
 
-          {/* Dismiss button */}
-          {isCardRevealed && (
-            <div className="mt-2">
-              <button
-                onClick={nextDistributionCard}
-                className="btn-primary px-8 flex items-center gap-2"
-              >
-                Confirm & Close
-              </button>
-            </div>
-          )}
+          {/* Action button below */}
+          <div className="mt-2">
+            <button
+              onClick={nextDistributionCard}
+              className="btn-primary px-8 flex items-center gap-2"
+            >
+              {viewingIndex < players.length - 1 ? "Next Player" : "Start Night Phase"}
+            </button>
+          </div>
         </div>
       )}
 

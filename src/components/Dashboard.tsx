@@ -90,7 +90,7 @@ export default function Dashboard() {
     {
       id: "mafia" as const,
       name: "Mafia Master",
-      icon: "🕵️‍♂️",
+      icon: "🎭",
       desc: "Organizer-led session"
     },
   ];
