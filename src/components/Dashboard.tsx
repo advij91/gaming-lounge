@@ -5,6 +5,8 @@ import DiceGame from "./games/DiceGame/DiceGame";
 import CoinFlipGame from "./games/CoinFlipGame/CoinFlipGame";
 import RpsGame from "./games/RpsGame/RpsGame";
 import SudokuGame from "./games/SudokuGame/SudokuGame";
+import ImposterGame from "./games/ImposterGame/ImposterGame";
+import MafiaGame from "./games/MafiaGame/MafiaGame";
 import Guestbook from "./Guestbook";
 import CommentsSidebar from "./CommentsSidebar";
 import ThemeToggle from "./common/ThemeToggle";
@@ -17,7 +19,7 @@ export interface Comment {
   timestamp: Date;
 }
 
-type GameId = "dice" | "coin" | "rps" | "sudoku";
+type GameId = "dice" | "coin" | "rps" | "sudoku" | "imposter" | "mafia";
 
 export default function Dashboard() {
   const { name: playerName, setName: setPlayerName, hydrated } = usePlayerName();
@@ -56,7 +58,7 @@ export default function Dashboard() {
       },
       ...prev,
     ]);
-    
+
     // Refresh list in background
     fetchComments();
   };
@@ -78,6 +80,18 @@ export default function Dashboard() {
         </svg>
       ),
       desc: "Classic Sudoku Puzzle"
+    },
+    {
+      id: "imposter" as const,
+      name: "Imposter Hunt",
+      icon: "🕵️",
+      desc: "Find the undercover player"
+    },
+    {
+      id: "mafia" as const,
+      name: "Mafia Master",
+      icon: "🕵️‍♂️",
+      desc: "Organizer-led session"
     },
   ];
 
@@ -106,15 +120,15 @@ export default function Dashboard() {
 
       {/* ── Main Content ── */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        
+
         {/* ── Game Selection Bar (Full-Width) ── */}
         <div className="card-glass p-3 mb-6 flex flex-col gap-2">
           <div className="flex items-center justify-between px-2">
             <span className="text-[10px] font-bold text-muted uppercase tracking-wider">Select Game Mode</span>
-            <span className="text-[9px] text-dimmed font-mono">4 Active Arenas</span>
+            <span className="text-[9px] text-dimmed font-mono">5 Active Arenas</span>
           </div>
           <div className="h-px bg-gradient-to-r from-transparent via-subtle to-transparent mb-1" />
-          
+
           <div className="flex items-center gap-3 overflow-x-auto pb-1 custom-scroll">
             {games.map((g) => {
               const isActive = activeGame === g.id;
@@ -122,11 +136,10 @@ export default function Dashboard() {
                 <button
                   key={g.id}
                   onClick={() => setActiveGame(g.id)}
-                  className={`flex-1 min-w-[160px] md:min-w-0 flex items-center gap-3 p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                    isActive
+                  className={`flex-1 min-w-[160px] md:min-w-0 flex items-center gap-3 p-3 rounded-xl border text-left transition-all cursor-pointer ${isActive
                       ? "bg-gradient-to-br from-indigo-500/15 via-purple-500/10 to-transparent border-indigo-500/40 shadow-md shadow-indigo-500/5"
                       : "bg-surface/30 border-subtle hover:border-indigo-500/35 hover:bg-surface/50"
-                  }`}
+                    }`}
                 >
                   <span className="text-2xl filter drop-shadow-sm select-none">{g.icon}</span>
                   <div className="truncate">
@@ -169,6 +182,20 @@ export default function Dashboard() {
               )}
               {activeGame === "sudoku" && (
                 <SudokuGame
+                  playerName={playerName}
+                  setPlayerName={setPlayerName}
+                  hydrated={hydrated}
+                />
+              )}
+              {activeGame === "imposter" && (
+                <ImposterGame
+                  playerName={playerName}
+                  setPlayerName={setPlayerName}
+                  hydrated={hydrated}
+                />
+              )}
+              {activeGame === "mafia" && (
+                <MafiaGame
                   playerName={playerName}
                   setPlayerName={setPlayerName}
                   hydrated={hydrated}
