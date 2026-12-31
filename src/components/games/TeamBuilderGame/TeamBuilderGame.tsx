@@ -396,7 +396,7 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
       : "banner-info";
 
   return (
-    <div className="card-glass p-6 flex flex-col gap-5 min-h-[420px]">
+    <div className="card-glass p-4 sm:p-6 flex flex-col gap-4 sm:gap-5 min-h-[420px]">
       {/* ── Header ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
@@ -405,7 +405,7 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
           </div>
           <div className="min-w-0">
             <h2 className="text-lg font-semibold text-foreground truncate">Team Builder</h2>
-            <div className="text-xs text-muted flex items-center gap-1">
+            <div className="text-xs text-muted flex flex-wrap items-center gap-1">
               <span>Playing as</span>
               {isEditingName ? (
                 <div className="flex items-center gap-1">
@@ -435,11 +435,11 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
               ) : (
                 <button
                   onClick={startEditingName}
-                  className="font-semibold text-indigo-300 hover:text-indigo-200 transition-colors cursor-pointer border-b border-dashed border-transparent hover:border-indigo-400/50 flex items-center gap-1"
+                  className="font-semibold text-indigo-300 hover:text-indigo-200 transition-colors cursor-pointer border-b border-dashed border-transparent hover:border-indigo-400/50 flex items-center gap-1 max-w-full"
                   title="Click to edit name"
                 >
-                  <span>{playerName}</span>
-                  <span className="text-[10px] opacity-70">✏️</span>
+                  <span className="truncate">{playerName}</span>
+                  <span className="text-[10px] opacity-70 shrink-0">✏️</span>
                 </button>
               )}
             </div>
@@ -447,14 +447,14 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
         </div>
 
         {/* View Switcher */}
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-surface border border-subtle self-start sm:self-auto">
+        <div className="grid grid-cols-2 sm:flex items-center gap-1 p-1 rounded-xl bg-surface border border-subtle w-full sm:w-auto">
           <button
             type="button"
             onClick={() => {
               setOpenColorTeamId(null);
               setView("setup");
             }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+            className={`px-3 py-2 sm:py-1.5 rounded-lg text-xs font-semibold text-center transition-all cursor-pointer whitespace-nowrap ${
               view === "setup"
                 ? "bg-indigo-500 text-white shadow-sm"
                 : "text-secondary hover:text-foreground"
@@ -465,7 +465,7 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
           <button
             type="button"
             onClick={openScoreboard}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+            className={`px-3 py-2 sm:py-1.5 rounded-lg text-xs font-semibold text-center transition-all cursor-pointer whitespace-nowrap ${
               view === "board"
                 ? "bg-indigo-500 text-white shadow-sm"
                 : "text-secondary hover:text-foreground"
@@ -478,12 +478,12 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
 
       {/* ── Feedback Banner ── */}
       {feedback && (
-        <div className={`${feedbackClass} rounded-xl px-4 py-2.5 text-xs font-medium flex items-center justify-between gap-2 fade-in-up`}>
-          <span>{feedback.text}</span>
+        <div className={`${feedbackClass} rounded-xl px-3.5 sm:px-4 py-2.5 text-xs font-medium flex items-center justify-between gap-2 fade-in-up`}>
+          <span className="min-w-0 break-words">{feedback.text}</span>
           <button
             type="button"
             onClick={() => setFeedback(null)}
-            className="opacity-70 hover:opacity-100 cursor-pointer shrink-0"
+            className="opacity-70 hover:opacity-100 cursor-pointer shrink-0 p-0.5"
             aria-label="Dismiss message"
           >
             ✕
@@ -493,11 +493,11 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
 
       {/* ── View 1: Setup & Assign ── */}
       {view === "setup" && (
-        <div className="flex-1 flex flex-col gap-5 fade-in-up">
-          <div className="grid grid-cols-1 xl:grid-cols-[1.15fr_1fr] gap-5">
+        <div className="flex-1 flex flex-col gap-4 sm:gap-5 fade-in-up">
+          <div className="grid grid-cols-1 xl:grid-cols-[1.15fr_1fr] gap-4 sm:gap-5">
             {/* Players Column */}
-            <div className="flex flex-col gap-3 p-4 rounded-2xl bg-surface/40 border border-subtle/80">
-              <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-col gap-3 p-3 sm:p-4 rounded-2xl bg-surface/40 border border-subtle/80">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[10px] font-bold text-muted uppercase tracking-wider">
                   Players ({players.length})
                 </span>
@@ -520,18 +520,18 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
                   onChange={(e) => setNewPlayerInput(e.target.value)}
                   placeholder="Enter player name..."
                   maxLength={20}
-                  className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-surface border border-subtle text-xs text-foreground focus:outline-none focus:border-indigo-500 transition-colors"
+                  className="flex-1 min-w-0 px-3 py-2.5 sm:py-2 rounded-xl bg-surface border border-subtle text-sm sm:text-xs text-foreground focus:outline-none focus:border-indigo-500 transition-colors"
                 />
                 <button
                   type="submit"
-                  className="px-3 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                  className="px-3.5 py-2.5 sm:py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 whitespace-nowrap"
                 >
                   + Add
                 </button>
               </form>
 
               {/* Player Rows with Manual Team Dropdown */}
-              <div className="flex flex-col gap-2 max-h-[280px] overflow-y-auto custom-scroll pr-1">
+              <div className="flex flex-col gap-2 max-h-[300px] sm:max-h-[280px] overflow-y-auto custom-scroll pr-1">
                 {players.length === 0 ? (
                   <div className="py-8 text-center text-xs text-muted border border-dashed border-subtle rounded-xl">
                     No players yet. Add players above to build teams.
@@ -540,9 +540,12 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
                   players.map((player, idx) => {
                     const currentTeam = teams.find((t) => t.id === player.teamId);
                     return (
-                      <div key={player.id} className="flex items-center gap-2">
+                      <div
+                        key={player.id}
+                        className="grid grid-cols-[auto_1fr_auto] sm:flex sm:items-center gap-2 p-2 sm:p-0 rounded-xl sm:rounded-none bg-surface/50 sm:bg-transparent border border-subtle/60 sm:border-0"
+                      >
                         <span
-                          className="w-2.5 h-2.5 rounded-full shrink-0 border border-subtle"
+                          className="w-2.5 h-2.5 rounded-full shrink-0 border border-subtle self-center"
                           style={{ backgroundColor: currentTeam ? currentTeam.color : "transparent" }}
                           title={currentTeam ? getTeamDisplayName(currentTeam) : "Unassigned"}
                         />
@@ -553,15 +556,26 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
                           placeholder={`Player ${idx + 1}`}
                           maxLength={20}
                           aria-label={`Player ${idx + 1} name`}
-                          className="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-surface border border-subtle text-xs text-foreground focus:outline-none focus:border-indigo-500 transition-colors"
+                          className="flex-1 min-w-0 px-2.5 py-2 sm:py-1.5 rounded-xl bg-surface border border-subtle text-sm sm:text-xs text-foreground focus:outline-none focus:border-indigo-500 transition-colors"
                         />
+                        <button
+                          type="button"
+                          onClick={() => removePlayer(player.id)}
+                          className="p-2 sm:p-1.5 rounded-xl border border-subtle bg-surface/50 hover:bg-rose-500/10 hover:border-rose-500/40 text-rose-500 transition-all cursor-pointer shrink-0 sm:order-last"
+                          title="Remove player"
+                          aria-label={`Remove ${player.name || `Player ${idx + 1}`}`}
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        </button>
                         <select
                           value={currentTeam ? currentTeam.id : ""}
                           onChange={(e) =>
                             assignPlayerToTeam(player.id, e.target.value || null)
                           }
                           aria-label={`Assign ${player.name || `Player ${idx + 1}`} to team`}
-                          className="w-28 sm:w-32 shrink-0 px-2 py-1.5 rounded-xl bg-surface border border-subtle text-[11px] font-medium text-foreground focus:outline-none focus:border-indigo-500 transition-colors cursor-pointer"
+                          className="col-span-3 w-full sm:w-32 shrink-0 px-2.5 sm:px-2 py-2 sm:py-1.5 rounded-xl bg-surface border border-subtle text-xs sm:text-[11px] font-medium text-foreground focus:outline-none focus:border-indigo-500 transition-colors cursor-pointer"
                           style={
                             currentTeam
                               ? { borderColor: `${currentTeam.color}88` }
@@ -575,28 +589,17 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
                             </option>
                           ))}
                         </select>
-                        <button
-                          type="button"
-                          onClick={() => removePlayer(player.id)}
-                          className="p-1.5 rounded-xl border border-subtle bg-surface/50 hover:bg-rose-500/10 hover:border-rose-500/40 text-rose-500 transition-all cursor-pointer shrink-0"
-                          title="Remove player"
-                          aria-label={`Remove ${player.name || `Player ${idx + 1}`}`}
-                        >
-                          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                          </svg>
-                        </button>
                       </div>
                     );
                   })
                 )}
               </div>
 
-              <div className="flex items-center justify-between gap-2 pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => addPlayer()}
-                  className="flex-1 flex items-center justify-center gap-1.5 p-2 rounded-xl border border-dashed border-subtle hover:border-indigo-500/50 hover:bg-indigo-500/5 text-xs text-secondary font-semibold transition-all cursor-pointer"
+                  className="flex-1 min-w-[120px] flex items-center justify-center gap-1.5 p-2.5 sm:p-2 rounded-xl border border-dashed border-subtle hover:border-indigo-500/50 hover:bg-indigo-500/5 text-xs text-secondary font-semibold transition-all cursor-pointer"
                 >
                   <span>+ Add Player</span>
                 </button>
@@ -604,7 +607,7 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
                   <button
                     type="button"
                     onClick={clearAssignments}
-                    className="px-3 py-2 rounded-xl border border-subtle hover:bg-surface text-[11px] text-secondary hover:text-foreground font-semibold transition-all cursor-pointer whitespace-nowrap"
+                    className="px-3 py-2.5 sm:py-2 rounded-xl border border-subtle hover:bg-surface text-[11px] text-secondary hover:text-foreground font-semibold transition-all cursor-pointer whitespace-nowrap"
                   >
                     Unassign All
                   </button>
@@ -613,15 +616,15 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
             </div>
 
             {/* Teams Column */}
-            <div className="flex flex-col gap-3 p-4 rounded-2xl bg-surface/40 border border-subtle/80">
-              <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-col gap-3 p-3 sm:p-4 rounded-2xl bg-surface/40 border border-subtle/80">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[10px] font-bold text-muted uppercase tracking-wider">
                   Teams ({teams.length}/{MAX_TEAMS})
                 </span>
                 <span className="text-[10px] text-secondary">Rename & pick colors</span>
               </div>
 
-              <div className="flex flex-col gap-2.5 max-h-[325px] overflow-y-auto custom-scroll pr-1">
+              <div className="flex flex-col gap-2.5 max-h-[340px] sm:max-h-[325px] overflow-y-auto custom-scroll pr-1">
                 {teams.map((team, idx) => {
                   const memberCount = players.filter((p) => p.teamId === team.id).length;
                   const isColorOpen = openColorTeamId === team.id;
@@ -638,7 +641,7 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
                           onClick={() =>
                             setOpenColorTeamId(isColorOpen ? null : team.id)
                           }
-                          className="w-7 h-7 rounded-lg shrink-0 border border-white/20 shadow-sm cursor-pointer transition-transform hover:scale-105"
+                          className="w-8 h-8 sm:w-7 sm:h-7 rounded-lg shrink-0 border border-white/20 shadow-sm cursor-pointer transition-transform hover:scale-105"
                           style={{ backgroundColor: team.color }}
                           title="Change team color"
                           aria-label={`Change color for ${getTeamDisplayName(team, idx)}`}
@@ -650,16 +653,16 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
                           placeholder={`Team ${idx + 1}`}
                           maxLength={24}
                           aria-label={`Team ${idx + 1} name`}
-                          className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-background/50 border border-subtle text-xs font-semibold text-foreground focus:outline-none focus:border-indigo-500 transition-colors"
+                          className="flex-1 min-w-0 px-2.5 py-2 sm:py-1.5 rounded-lg bg-background/50 border border-subtle text-sm sm:text-xs font-semibold text-foreground focus:outline-none focus:border-indigo-500 transition-colors"
                         />
-                        <span className="text-[10px] font-mono text-muted shrink-0 px-1.5">
+                        <span className="text-[10px] font-mono text-muted shrink-0 px-1">
                           {memberCount}p
                         </span>
                         <button
                           type="button"
                           onClick={() => removeTeam(team.id)}
                           disabled={teams.length <= 2}
-                          className="p-1.5 rounded-lg border border-subtle hover:bg-rose-500/10 hover:border-rose-500/40 text-rose-500 disabled:opacity-35 disabled:cursor-not-allowed transition-all cursor-pointer shrink-0"
+                          className="p-2 sm:p-1.5 rounded-lg border border-subtle hover:bg-rose-500/10 hover:border-rose-500/40 text-rose-500 disabled:opacity-35 disabled:cursor-not-allowed transition-all cursor-pointer shrink-0"
                           title={teams.length <= 2 ? "At least 2 teams required" : "Remove team"}
                           aria-label={`Remove ${getTeamDisplayName(team, idx)}`}
                         >
@@ -670,7 +673,7 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
                       </div>
 
                       {isColorOpen && (
-                        <div className="flex flex-wrap items-center gap-1.5 pt-1 pl-9 fade-in-up">
+                        <div className="flex flex-wrap items-center gap-2 sm:gap-1.5 pt-1 pl-0 sm:pl-9 fade-in-up">
                           {COLOR_PRESETS.map((preset) => {
                             const selected =
                               team.color.toLowerCase() === preset.value.toLowerCase();
@@ -679,7 +682,7 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
                                 key={preset.value}
                                 type="button"
                                 onClick={() => updateTeamColor(team.id, preset.value)}
-                                className={`w-6 h-6 rounded-full cursor-pointer transition-transform hover:scale-110 ${
+                                className={`w-7 h-7 sm:w-6 sm:h-6 rounded-full cursor-pointer transition-transform hover:scale-110 ${
                                   selected ? "ring-2 ring-offset-2 ring-indigo-400 scale-105" : ""
                                 }`}
                                 style={{ backgroundColor: preset.value }}
@@ -689,7 +692,7 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
                             );
                           })}
                           <label
-                            className="flex items-center gap-1 px-2 py-0.5 rounded-full border border-subtle bg-background/60 text-[10px] font-medium text-secondary cursor-pointer hover:border-indigo-500/50"
+                            className="flex items-center gap-1 px-2.5 py-1 sm:px-2 sm:py-0.5 rounded-full border border-subtle bg-background/60 text-[11px] sm:text-[10px] font-medium text-secondary cursor-pointer hover:border-indigo-500/50"
                             title="Pick a custom color"
                           >
                             <span>Custom</span>
@@ -711,7 +714,7 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
                 type="button"
                 onClick={addTeam}
                 disabled={teams.length >= MAX_TEAMS}
-                className="flex items-center justify-center gap-1.5 p-2 rounded-xl border border-dashed border-subtle hover:border-indigo-500/50 hover:bg-indigo-500/5 text-xs text-secondary font-semibold transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex items-center justify-center gap-1.5 p-2.5 sm:p-2 rounded-xl border border-dashed border-subtle hover:border-indigo-500/50 hover:bg-indigo-500/5 text-xs text-secondary font-semibold transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <span>+ Add Team</span>
               </button>
@@ -719,11 +722,11 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
           </div>
 
           {/* Primary Setup Actions */}
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 sm:gap-3 pt-1">
             <button
               type="button"
               onClick={randomlyAssignPlayers}
-              className="px-5 py-2.5 rounded-xl border border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap"
+              className="w-full sm:w-auto px-5 py-3 sm:py-2.5 rounded-xl border border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap"
             >
               <span>🎲</span>
               <span>Randomly Assign Players</span>
@@ -732,7 +735,7 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
             <button
               type="button"
               onClick={openScoreboard}
-              className="btn-primary px-7 py-2.5 text-xs sm:text-sm flex items-center gap-2 whitespace-nowrap"
+              className="btn-primary w-full sm:w-auto px-7 py-3 sm:py-2.5 text-xs sm:text-sm flex items-center justify-center gap-2 whitespace-nowrap"
             >
               <span>🏆</span>
               <span>View Teams & Scores</span>
@@ -745,13 +748,13 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
       {view === "board" && (
         <div className="flex-1 flex flex-col gap-4 fade-in-up">
           {/* Board Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-subtle">
-            <div className="flex items-center gap-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-subtle">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-[10px] font-bold text-muted uppercase tracking-wider">Sort:</span>
               <button
                 type="button"
                 onClick={() => setSortMode("rank")}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
+                className={`flex-1 sm:flex-none px-3 sm:px-2.5 py-2 sm:py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
                   sortMode === "rank"
                     ? "bg-indigo-500/15 border-indigo-500/40 text-indigo-300"
                     : "bg-surface border-subtle text-secondary hover:text-foreground"
@@ -762,7 +765,7 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
               <button
                 type="button"
                 onClick={() => setSortMode("order")}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
+                className={`flex-1 sm:flex-none px-3 sm:px-2.5 py-2 sm:py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
                   sortMode === "order"
                     ? "bg-indigo-500/15 border-indigo-500/40 text-indigo-300"
                     : "bg-surface border-subtle text-secondary hover:text-foreground"
@@ -776,14 +779,14 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
               <button
                 type="button"
                 onClick={randomlyAssignPlayers}
-                className="px-3 py-1.5 rounded-xl border border-subtle bg-surface hover:border-indigo-500/40 text-[11px] font-semibold text-secondary hover:text-foreground transition-colors cursor-pointer"
+                className="flex-1 sm:flex-none px-3 py-2 sm:py-1.5 rounded-xl border border-subtle bg-surface hover:border-indigo-500/40 text-[11px] font-semibold text-secondary hover:text-foreground transition-colors cursor-pointer whitespace-nowrap"
               >
                 🎲 Reshuffle
               </button>
               <button
                 type="button"
                 onClick={resetAllScores}
-                className={`px-3 py-1.5 rounded-xl border text-[11px] font-semibold transition-colors cursor-pointer ${
+                className={`flex-1 sm:flex-none px-3 py-2 sm:py-1.5 rounded-xl border text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   confirmResetScores
                     ? "bg-rose-500/15 border-rose-500/40 text-rose-500"
                     : "border-subtle bg-surface hover:border-rose-500/40 text-secondary hover:text-rose-500"
@@ -795,7 +798,7 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
                 <button
                   type="button"
                   onClick={() => setConfirmResetScores(false)}
-                  className="px-2 py-1.5 rounded-xl text-[11px] text-muted hover:text-foreground cursor-pointer"
+                  className="px-2.5 py-2 sm:py-1.5 rounded-xl text-[11px] text-muted hover:text-foreground cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -804,7 +807,7 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
           </div>
 
           {/* Team Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
             {displayedTeams.map((team, idx) => {
               const members = players.filter((p) => p.teamId === team.id);
               const isLeader = hasLeader && team.score === maxScore;
@@ -813,7 +816,7 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
               return (
                 <div
                   key={team.id}
-                  className="rounded-2xl border border-subtle bg-surface/50 overflow-hidden flex flex-col gap-3 p-4 transition-all"
+                  className="rounded-2xl border border-subtle bg-surface/50 overflow-hidden flex flex-col gap-3 p-3.5 sm:p-4 transition-all"
                   style={{
                     borderTopWidth: "4px",
                     borderTopColor: team.color,
@@ -821,7 +824,7 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
                   }}
                 >
                   {/* Team Header (editable name, color dot, score) */}
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start justify-between gap-2.5 sm:gap-3">
                     <div className="flex flex-col gap-1.5 min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <button
@@ -829,7 +832,7 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
                           onClick={() =>
                             setOpenColorTeamId(isColorOpen ? null : team.id)
                           }
-                          className="w-6 h-6 rounded-md shrink-0 border border-white/25 cursor-pointer hover:scale-105 transition-transform"
+                          className="w-7 h-7 sm:w-6 sm:h-6 rounded-md shrink-0 border border-white/25 cursor-pointer hover:scale-105 transition-transform"
                           style={{ backgroundColor: team.color }}
                           title="Update team color"
                           aria-label={`Update color for ${getTeamDisplayName(team, idx)}`}
@@ -860,7 +863,7 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
 
                     {/* Score Badge */}
                     <div
-                      className="text-3xl font-mono font-black tracking-tight shrink-0 leading-none px-2.5 py-1.5 rounded-xl bg-background/70 text-foreground border-2"
+                      className="text-2xl sm:text-3xl font-mono font-black tracking-tight shrink-0 leading-none px-2.5 py-1.5 rounded-xl bg-background/70 text-foreground border-2"
                       style={{ borderColor: `${team.color}88` }}
                       data-testid={`team-score-${team.id}`}
                     >
@@ -870,7 +873,7 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
 
                   {/* Color Picker Drawer */}
                   {isColorOpen && (
-                    <div className="flex flex-wrap items-center gap-1.5 p-2 rounded-xl bg-background/50 border border-subtle fade-in-up">
+                    <div className="flex flex-wrap items-center gap-2 sm:gap-1.5 p-2 rounded-xl bg-background/50 border border-subtle fade-in-up">
                       {COLOR_PRESETS.map((preset) => {
                         const selected =
                           team.color.toLowerCase() === preset.value.toLowerCase();
@@ -879,7 +882,7 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
                             key={preset.value}
                             type="button"
                             onClick={() => updateTeamColor(team.id, preset.value)}
-                            className={`w-5 h-5 rounded-full cursor-pointer transition-transform hover:scale-110 ${
+                            className={`w-7 h-7 sm:w-5 sm:h-5 rounded-full cursor-pointer transition-transform hover:scale-110 ${
                               selected ? "ring-2 ring-offset-1 ring-indigo-400 scale-105" : ""
                             }`}
                             style={{ backgroundColor: preset.value }}
@@ -887,7 +890,7 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
                           />
                         );
                       })}
-                      <label className="flex items-center gap-1 px-1.5 py-0.5 rounded-full border border-subtle text-[10px] text-secondary cursor-pointer">
+                      <label className="flex items-center gap-1 px-2.5 py-1 sm:px-1.5 sm:py-0.5 rounded-full border border-subtle text-[11px] sm:text-[10px] text-secondary cursor-pointer">
                         <span>Custom</span>
                         <input
                           type="color"
@@ -907,7 +910,7 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
                           key={delta}
                           type="button"
                           onClick={() => adjustScore(team.id, delta)}
-                          className={`py-1.5 rounded-lg text-xs font-mono font-bold border transition-all active:scale-95 cursor-pointer ${
+                          className={`py-2.5 sm:py-1.5 rounded-lg text-xs font-mono font-bold border transition-all active:scale-95 cursor-pointer ${
                             delta > 0
                               ? "border-subtle bg-surface hover:border-emerald-500/50 text-foreground"
                               : "border-subtle bg-surface hover:border-rose-500/50 text-secondary"
@@ -935,13 +938,13 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
                             [team.id]: e.target.value,
                           }))
                         }
-                        placeholder="Custom pts (e.g. 10 or -3)"
+                        placeholder="Pts (e.g. 10 or -3)"
                         aria-label={`Custom points for ${getTeamDisplayName(team, idx)}`}
-                        className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-surface border border-subtle text-xs font-mono text-foreground focus:outline-none focus:border-indigo-500"
+                        className="flex-1 min-w-0 px-2.5 py-2 sm:py-1.5 rounded-lg bg-surface border border-subtle text-sm sm:text-xs font-mono text-foreground focus:outline-none focus:border-indigo-500"
                       />
                       <button
                         type="submit"
-                        className="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-opacity hover:opacity-90 shrink-0"
+                        className="px-4 sm:px-3 py-2 sm:py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-opacity hover:opacity-90 shrink-0"
                         style={{
                           backgroundColor: team.color,
                           color: getContrastTextColor(team.color),
@@ -966,9 +969,9 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
                         {members.map((member) => (
                           <div
                             key={member.id}
-                            className="flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full bg-surface border border-subtle text-[11px] font-medium text-foreground"
+                            className="flex items-center gap-1 pl-2.5 pr-1.5 py-1.5 sm:py-1 rounded-full bg-surface border border-subtle text-[11px] font-medium text-foreground max-w-full"
                           >
-                            <span className="truncate max-w-[110px]">
+                            <span className="truncate max-w-[140px] sm:max-w-[110px]">
                               {member.name.trim() || "Unnamed"}
                             </span>
                             <select
@@ -977,7 +980,7 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
                                 assignPlayerToTeam(member.id, e.target.value || null)
                               }
                               aria-label={`Move ${member.name || "player"} to another team`}
-                              className="bg-transparent text-[10px] text-muted hover:text-foreground focus:outline-none cursor-pointer max-w-[18px]"
+                              className="bg-transparent text-[11px] sm:text-[10px] text-muted hover:text-foreground focus:outline-none cursor-pointer min-w-[20px] max-w-[22px] py-0.5"
                               title="Move player to another team"
                             >
                               <option value="">Unassign</option>
@@ -999,7 +1002,7 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
 
           {/* Unassigned Players Strip */}
           {unassignedPlayers.length > 0 && (
-            <div className="p-3.5 rounded-2xl border border-dashed border-subtle bg-surface/30 flex flex-col gap-2">
+            <div className="p-3 sm:p-3.5 rounded-2xl border border-dashed border-subtle bg-surface/30 flex flex-col gap-2">
               <span className="text-[10px] font-bold text-muted uppercase tracking-wider">
                 Unassigned Players ({unassignedPlayers.length})
               </span>
@@ -1007,9 +1010,9 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
                 {unassignedPlayers.map((player) => (
                   <div
                     key={player.id}
-                    className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-surface border border-subtle text-xs"
+                    className="w-full sm:w-auto flex items-center justify-between sm:justify-start gap-2 px-3 sm:px-2.5 py-2 sm:py-1.5 rounded-xl bg-surface border border-subtle text-xs"
                   >
-                    <span className="font-medium text-foreground">
+                    <span className="font-medium text-foreground truncate min-w-0">
                       {player.name.trim() || "Unnamed"}
                     </span>
                     <select
@@ -1018,7 +1021,7 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
                         assignPlayerToTeam(player.id, e.target.value || null)
                       }
                       aria-label={`Assign ${player.name || "player"} to a team`}
-                      className="text-[11px] bg-background/60 border border-subtle rounded-lg px-1.5 py-0.5 text-secondary cursor-pointer focus:outline-none focus:border-indigo-500"
+                      className="text-xs sm:text-[11px] bg-background/60 border border-subtle rounded-lg px-2 sm:px-1.5 py-1 sm:py-0.5 text-secondary cursor-pointer focus:outline-none focus:border-indigo-500 shrink-0"
                     >
                       <option value="">Assign...</option>
                       {teams.map((t, tIdx) => (
@@ -1041,7 +1044,7 @@ function TeamBuilderContent({ playerName, setPlayerName }: Omit<TeamBuilderGameP
                 setOpenColorTeamId(null);
                 setView("setup");
               }}
-              className="px-5 py-2 rounded-xl border border-subtle bg-surface hover:bg-surface/80 hover:border-indigo-500/40 text-xs font-semibold text-secondary hover:text-foreground transition-all cursor-pointer"
+              className="w-full sm:w-auto px-5 py-2.5 sm:py-2 rounded-xl border border-subtle bg-surface hover:bg-surface/80 hover:border-indigo-500/40 text-xs font-semibold text-secondary hover:text-foreground transition-all cursor-pointer"
             >
               ✏️ Edit Players & Teams
             </button>
