@@ -7,6 +7,7 @@ import RpsGame from "./games/RpsGame/RpsGame";
 import SudokuGame from "./games/SudokuGame/SudokuGame";
 import ImposterGame from "./games/ImposterGame/ImposterGame";
 import MafiaGame from "./games/MafiaGame/MafiaGame";
+import TeamBuilderGame from "./games/TeamBuilderGame/TeamBuilderGame";
 import Guestbook from "./Guestbook";
 import CommentsSidebar from "./CommentsSidebar";
 import ThemeToggle from "./common/ThemeToggle";
@@ -19,7 +20,7 @@ export interface Comment {
   timestamp: Date;
 }
 
-type GameId = "dice" | "coin" | "rps" | "sudoku" | "imposter" | "mafia";
+type GameId = "dice" | "coin" | "rps" | "sudoku" | "imposter" | "mafia" | "teambuilder";
 
 export default function Dashboard() {
   const { name: playerName, setName: setPlayerName, hydrated } = usePlayerName();
@@ -93,6 +94,12 @@ export default function Dashboard() {
       icon: "🎭",
       desc: "Organizer-led session"
     },
+    {
+      id: "teambuilder" as const,
+      name: "Team Builder",
+      icon: "👥",
+      desc: "Groups, colors & scores"
+    },
   ];
 
   return (
@@ -125,7 +132,7 @@ export default function Dashboard() {
         <div className="card-glass p-3 mb-6 flex flex-col gap-2">
           <div className="flex items-center justify-between px-2">
             <span className="text-[10px] font-bold text-muted uppercase tracking-wider">Select Game Mode</span>
-            <span className="text-[9px] text-dimmed font-mono">5 Active Arenas</span>
+            <span className="text-[9px] text-dimmed font-mono">{games.length} Active Arenas</span>
           </div>
           <div className="h-px bg-gradient-to-r from-transparent via-subtle to-transparent mb-1" />
 
@@ -196,6 +203,13 @@ export default function Dashboard() {
               )}
               {activeGame === "mafia" && (
                 <MafiaGame
+                  playerName={playerName}
+                  setPlayerName={setPlayerName}
+                  hydrated={hydrated}
+                />
+              )}
+              {activeGame === "teambuilder" && (
+                <TeamBuilderGame
                   playerName={playerName}
                   setPlayerName={setPlayerName}
                   hydrated={hydrated}
