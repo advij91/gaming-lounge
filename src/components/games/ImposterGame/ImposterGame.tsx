@@ -27,9 +27,11 @@ export default function ImposterGame({ playerName, setPlayerName, hydrated }: Im
   const [hintWord, setHintWord] = useState<string>("");
   const [playerRoles, setPlayerRoles] = useState<PlayerRole[]>([]);
   const [viewingIndex, setViewingIndex] = useState<number>(0);
-  const [isPressed, setIsPressed] = useState<boolean>(false);
+  const [isCardFlipped, setIsCardFlipped] = useState<boolean>(false);
+  const [autoHideSeconds, setAutoHideSeconds] = useState<number>(0);
   const [loadingWord, setLoadingWord] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string>("");
+  const revealTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Stopwatch state
   const [timerActive, setTimerActive] = useState<boolean>(false);
@@ -114,6 +116,47 @@ export default function ImposterGame({ playerName, setPlayerName, hydrated }: Im
       if (timerRef.current) clearInterval(timerRef.current);
     };
   }, [timerActive]);
+
+  const clearRevealTimer = useCallback(() => {
+    if (revealTimerRef.current) {
+      clearInterval(revealTimerRef.current);
+      revealTimerRef.current = null;
+    }
+  }, []);
+
+  const hideCard = useCallback(() => {
+    clearRevealTimer();
+    setIsCardFlipped(false);
+    setAutoHideSeconds(0);
+  }, [clearRevealTimer]);
+
+  const toggleCardFlip = useCallback(() => {
+    if (isCardFlipped) {
+      hideCard();
+      return;
+    }
+
+    clearRevealTimer();
+    setIsCardFlipped(true);
+    let remaining = 5;
+    setAutoHideSeconds(remaining);
+
+    revealTimerRef.current = setInterval(() => {
+      remaining -= 1;
+      if (remaining <= 0) {
+        clearRevealTimer();
+        setIsCardFlipped(false);
+        setAutoHideSeconds(0);
+      } else {
+        setAutoHideSeconds(remaining);
+      }
+    }, 1000);
+  }, [isCardFlipped, clearRevealTimer, hideCard]);
+
+  // Clean up auto-hide timer on unmount
+  useEffect(() => {
+    return () => clearRevealTimer();
+  }, [clearRevealTimer]);
 
   // Adjust imposter count limit when player count changes
   useEffect(() => {
@@ -224,7 +267,7 @@ export default function ImposterGame({ playerName, setPlayerName, hydrated }: Im
 
       setPlayerRoles(roles);
       setViewingIndex(0);
-      setIsPressed(false);
+      hideCard();
       setPhase("viewing");
     } catch (err) {
       console.error("Failed to start game:", err);
@@ -234,10 +277,18 @@ export default function ImposterGame({ playerName, setPlayerName, hydrated }: Im
     }
   };
 
+  // Move to previous player in viewing phase
+  const prevPlayer = () => {
+    hideCard();
+    if (viewingIndex > 0) {
+      setViewingIndex((prev) => prev - 1);
+    }
+  };
+
   // Move to next player in viewing phase
   const nextPlayer = () => {
-    setIsPressed(false);
-    if (viewingIndex < players.length - 1) {
+    hideCard();
+    if (viewingIndex < playerRoles.length - 1) {
       setViewingIndex((prev) => prev + 1);
     } else {
       // All players have viewed, start discussion
@@ -253,7 +304,7 @@ export default function ImposterGame({ playerName, setPlayerName, hydrated }: Im
     setTimerActive(false);
     setTimerSeconds(0);
     setViewingIndex(0);
-    setIsPressed(false);
+    hideCard();
     setHintWord("");
     setErrorMsg("");
   };
@@ -415,85 +466,37 @@ export default function ImposterGame({ playerName, setPlayerName, hydrated }: Im
       {/* ── 2. Viewing Phase ── */}
       {phase === "viewing" && playerRoles[viewingIndex] && (
         <div className="flex-1 flex flex-col items-center gap-4 fade-in-up py-2">
-          {/* Extremely Bold Player Name Header */}
-          <div className="w-full max-w-sm text-center py-3 bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 font-extrabold uppercase rounded-2xl text-xl tracking-widest shadow-sm">
-            {playerRoles[viewingIndex].name}
+          {/* Player Name Header */}
+          <div className="w-full max-w-sm text-center py-3 px-4 bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 font-extrabold uppercase rounded-2xl text-xl tracking-widest shadow-sm flex flex-col items-center gap-0.5">
+            <span className="text-[10px] font-mono font-semibold text-muted tracking-wider">
+              Player {viewingIndex + 1} of {playerRoles.length}
+            </span>
+            <span className="truncate max-w-full">{playerRoles[viewingIndex].name}</span>
           </div>
 
           <p className="text-xs text-muted text-center max-w-xs">
-            Pass the device to {playerRoles[viewingIndex].name}. Press and hold the card to privately view your word.
+            Pass the device to {playerRoles[viewingIndex].name}. Tap Flip Card to privately view your word (auto-hides in 5s).
           </p>
 
-          {/* Secure Card */}
-          <button
-            onMouseDown={() => setIsPressed(true)}
-            onMouseUp={() => setIsPressed(false)}
-            onMouseLeave={() => setIsPressed(false)}
-            onTouchStart={(e) => {
-              e.preventDefault();
-              setIsPressed(true);
-            }}
-            onTouchEnd={() => setIsPressed(false)}
-            onKeyDown={(e) => {
-              if (e.key === " " || e.key === "Enter") {
-                e.preventDefault();
-                setIsPressed(true);
-              }
-            }}
-            onKeyUp={(e) => {
-              if (e.key === " " || e.key === "Enter") {
-                setIsPressed(false);
-              }
-            }}
-            className={`w-full max-w-sm h-80 rounded-2xl flex flex-col items-center justify-center gap-4 border select-none transition-all duration-300 cursor-pointer outline-none focus:ring-2 focus:ring-indigo-500/50 ${
-              isPressed
-                ? playerRoles[viewingIndex]?.role === "IMPOSTER"
-                  ? "bg-rose-100/90 dark:bg-rose-950/40 border-rose-400/50 dark:border-rose-500/40 shadow-lg shadow-rose-500/10 scale-98"
-                  : "bg-indigo-100/90 dark:bg-indigo-950/40 border-indigo-400/50 dark:border-indigo-500/40 shadow-lg shadow-indigo-500/10 scale-98"
-                : "bg-surface border-subtle hover:border-indigo-500/30 text-secondary"
-            }`}
-          >
-            {isPressed ? (
-              <div className="flex flex-col items-center gap-4 animate-fade-in px-4 text-center">
-                {playerRoles[viewingIndex]?.role === "IMPOSTER" ? (
-                  <>
-                    <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-widest">
-                      Your Role
-                    </span>
-                    <span className="text-4xl md:text-5xl font-black uppercase tracking-wider text-rose-800 dark:text-rose-200 filter drop-shadow-sm">
-                      IMPOSTER
-                    </span>
-                    {giveImposterHint && hintWord && (
-                      <div className="mt-1 px-4 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 flex flex-col items-center gap-0.5">
-                        <span className="text-[9px] font-bold uppercase tracking-widest text-secondary">
-                          Hint Word
-                        </span>
-                        <span className="text-lg md:text-xl font-mono font-extrabold uppercase tracking-wider text-foreground">
-                          {hintWord}
-                        </span>
-                      </div>
-                    )}
-                    <span className="text-[9px] text-rose-600/80 dark:text-rose-400/80 italic mt-2">
-                      Release to hide role
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">
-                      Your Word Is
-                    </span>
-                    <span className="text-4xl md:text-5xl font-black uppercase tracking-wider text-indigo-800 dark:text-indigo-200 filter drop-shadow-sm">
-                      {playerRoles[viewingIndex]?.word}
-                    </span>
-                    <span className="text-[9px] text-indigo-600/80 dark:text-indigo-400/80 italic mt-2">
-                      Release to hide word
-                    </span>
-                  </>
-                )}
-              </div>
-            ) : (
-              <div className="flex flex-col items-center gap-3">
-                {/* Silhouette SVG */}
+          {/* 3D Flip Card */}
+          <div className="w-full max-w-sm h-80" style={{ perspective: "1000px" }}>
+            <button
+              type="button"
+              onClick={toggleCardFlip}
+              aria-label={isCardFlipped ? "Hide card" : "Flip card to reveal"}
+              aria-pressed={isCardFlipped}
+              className="relative w-full h-full cursor-pointer outline-none focus:ring-2 focus:ring-indigo-500/50 rounded-2xl"
+              style={{
+                transformStyle: "preserve-3d",
+                transition: "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)",
+                transform: isCardFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
+              }}
+            >
+              {/* Front Face (Hidden) */}
+              <div
+                className="absolute inset-0 rounded-2xl flex flex-col items-center justify-center gap-4 border bg-surface border-subtle hover:border-indigo-500/40 text-secondary transition-colors"
+                style={{ backfaceVisibility: "hidden" }}
+              >
                 <div className="w-24 h-24 rounded-full bg-subtle/30 flex items-center justify-center border border-subtle/50 text-dimmed/40">
                   <svg
                     className="w-14 h-14"
@@ -509,24 +512,125 @@ export default function ImposterGame({ playerName, setPlayerName, hydrated }: Im
                     />
                   </svg>
                 </div>
-                <span className="text-xs font-semibold text-secondary mt-2">
-                  Press & Hold to Reveal
+                <span className="px-5 py-2 rounded-xl bg-indigo-500/15 border border-indigo-500/35 text-xs font-bold text-indigo-300 tracking-wide">
+                  🔄 Flip Card
                 </span>
               </div>
+
+              {/* Back Face (Revealed — secret text only mounted while flipped) */}
+              <div
+                className={`absolute inset-0 rounded-2xl flex flex-col items-center justify-center gap-3 border overflow-hidden px-4 text-center ${
+                  playerRoles[viewingIndex]?.role === "IMPOSTER"
+                    ? "bg-rose-500/10 border-rose-500/40 shadow-lg shadow-rose-500/10"
+                    : "bg-indigo-500/10 border-indigo-500/40 shadow-lg shadow-indigo-500/10"
+                }`}
+                style={{
+                  backfaceVisibility: "hidden",
+                  transform: "rotateY(180deg)",
+                }}
+              >
+                {isCardFlipped && (
+                  <>
+                    {playerRoles[viewingIndex]?.role === "IMPOSTER" ? (
+                      <>
+                        <span className="text-[10px] font-bold text-rose-500 uppercase tracking-widest">
+                          Your Role
+                        </span>
+                        <span className="text-4xl md:text-5xl font-black uppercase tracking-wider text-foreground filter drop-shadow-sm">
+                          IMPOSTER
+                        </span>
+                        {giveImposterHint && hintWord && (
+                          <div className="mt-1 px-4 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 flex flex-col items-center gap-0.5">
+                            <span className="text-[9px] font-bold uppercase tracking-widest text-secondary">
+                              Hint Word
+                            </span>
+                            <span className="text-lg md:text-xl font-mono font-extrabold uppercase tracking-wider text-foreground">
+                              {hintWord}
+                            </span>
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        <span className="text-[10px] font-bold text-indigo-300 uppercase tracking-widest">
+                          Your Word Is
+                        </span>
+                        <span className="text-4xl md:text-5xl font-black uppercase tracking-wider text-foreground filter drop-shadow-sm">
+                          {playerRoles[viewingIndex]?.word}
+                        </span>
+                      </>
+                    )}
+
+                    <span className="text-[11px] font-medium text-secondary mt-2">
+                      Auto-hides in <span className="font-mono font-bold text-foreground">{autoHideSeconds}s</span> • Tap to hide
+                    </span>
+
+                    {/* 5-second countdown progress bar */}
+                    <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-subtle/40">
+                      <div
+                        className={`h-full ${
+                          playerRoles[viewingIndex]?.role === "IMPOSTER"
+                            ? "bg-rose-500"
+                            : "bg-indigo-500"
+                        }`}
+                        style={{
+                          width: `${(autoHideSeconds / 5) * 100}%`,
+                          transition: "width 1s linear",
+                        }}
+                      />
+                    </div>
+                  </>
+                )}
+              </div>
+            </button>
+          </div>
+
+          {/* Primary Flip Button + Player Navigation */}
+          <button
+            type="button"
+            onClick={toggleCardFlip}
+            className="w-full max-w-sm py-2.5 rounded-xl border border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2"
+          >
+            {isCardFlipped ? (
+              <>
+                <span>🙈 Hide Card</span>
+                <span className="font-mono text-[11px] opacity-80">({autoHideSeconds}s)</span>
+              </>
+            ) : (
+              <span>🔄 Flip Card to Reveal</span>
             )}
           </button>
 
-          {/* Action Buttons */}
-          <div className="mt-2">
+          {/* Previous / Next Navigation Buttons */}
+          <div className="w-full max-w-sm grid grid-cols-2 gap-3 mt-1">
             <button
-              onClick={nextPlayer}
-              className="btn-primary px-8 flex items-center gap-2"
+              type="button"
+              onClick={prevPlayer}
+              disabled={viewingIndex === 0}
+              className="py-3 px-3 rounded-xl border border-subtle bg-surface hover:border-indigo-500/40 text-xs sm:text-sm font-semibold text-secondary hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
-              {viewingIndex < players.length - 1 ? (
+              <svg
+                className="w-4 h-4 shrink-0"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth="2.5"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+              </svg>
+              <span>Previous</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={nextPlayer}
+              className="btn-primary py-3 px-3 text-xs sm:text-sm flex items-center justify-center gap-1.5 whitespace-nowrap"
+            >
+              {viewingIndex < playerRoles.length - 1 ? (
                 <>
-                  Next Player
+                  <span>Next Player</span>
                   <svg
-                    className="w-4 h-4"
+                    className="w-4 h-4 shrink-0"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -536,7 +640,7 @@ export default function ImposterGame({ playerName, setPlayerName, hydrated }: Im
                   </svg>
                 </>
               ) : (
-                "🗣️ Start Discussion"
+                "Start Discussion"
               )}
             </button>
           </div>
