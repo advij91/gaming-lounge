@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 
 type GamePhase =
   | "LOBBY"
@@ -50,7 +50,9 @@ export default function MafiaGame({ playerName, setPlayerName, hydrated }: Mafia
 
   const [viewingIndex, setViewingIndex] = useState<number>(0);
   const [isCardRevealed, setIsCardRevealed] = useState<boolean>(false);
-  const [isPressed, setIsPressed] = useState<boolean>(false);
+  const [isCardFlipped, setIsCardFlipped] = useState<boolean>(false);
+  const [autoHideSeconds, setAutoHideSeconds] = useState<number>(0);
+  const revealTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const [resolutionBanner, setResolutionBanner] = useState<string>("");
   const [resolutionVictimId, setResolutionVictimId] = useState<string | null>(null);
   
@@ -186,6 +188,47 @@ export default function MafiaGame({ playerName, setPlayerName, hydrated }: Mafia
     };
   }, [timerActive]);
 
+  const clearRevealTimer = useCallback(() => {
+    if (revealTimerRef.current) {
+      clearInterval(revealTimerRef.current);
+      revealTimerRef.current = null;
+    }
+  }, []);
+
+  const hideCard = useCallback(() => {
+    clearRevealTimer();
+    setIsCardFlipped(false);
+    setAutoHideSeconds(0);
+  }, [clearRevealTimer]);
+
+  const toggleCardFlip = useCallback(() => {
+    if (isCardFlipped) {
+      hideCard();
+      return;
+    }
+
+    clearRevealTimer();
+    setIsCardFlipped(true);
+    let remaining = 5;
+    setAutoHideSeconds(remaining);
+
+    revealTimerRef.current = setInterval(() => {
+      remaining -= 1;
+      if (remaining <= 0) {
+        clearRevealTimer();
+        setIsCardFlipped(false);
+        setAutoHideSeconds(0);
+      } else {
+        setAutoHideSeconds(remaining);
+      }
+    }, 1000);
+  }, [isCardFlipped, clearRevealTimer, hideCard]);
+
+  // Clean up auto-hide timer on unmount
+  useEffect(() => {
+    return () => clearRevealTimer();
+  }, [clearRevealTimer]);
+
   // Reset or initialize voting records
   useEffect(() => {
     if (phase === "DAY_VOTE") {
@@ -295,14 +338,24 @@ export default function MafiaGame({ playerName, setPlayerName, hydrated }: Mafia
     });
     setViewingIndex(0);
     setIsCardRevealed(false);
+    hideCard();
     setDayNumber(1);
     setPhase("ROLE_DISTRIBUTION");
+  };
+
+  // Move to previous player in card distribution
+  const prevDistributionCard = () => {
+    setIsCardRevealed(false);
+    hideCard();
+    if (viewingIndex > 0) {
+      setViewingIndex((prev) => prev - 1);
+    }
   };
 
   // Move to next player in card distribution
   const nextDistributionCard = () => {
     setIsCardRevealed(false);
-    setIsPressed(false);
+    hideCard();
     if (viewingIndex < players.length - 1) {
       setViewingIndex((prev) => prev + 1);
     } else {
@@ -317,6 +370,7 @@ export default function MafiaGame({ playerName, setPlayerName, hydrated }: Mafia
       setPhase("LOBBY");
       setIsCloseModalOpen(false);
       setCloseConfirmText("");
+      hideCard();
       setTimerActive(false);
       setTimerSeconds(0);
       
@@ -678,94 +732,186 @@ export default function MafiaGame({ playerName, setPlayerName, hydrated }: Mafia
       )}
 
       {/* ── Screen 2: Secret Identity Card (Distribution) ── */}
-      {phase === "ROLE_DISTRIBUTION" && (
+      {phase === "ROLE_DISTRIBUTION" && players[viewingIndex] && (
         <div className="flex-1 flex flex-col items-center gap-4 fade-in-up py-2">
-          <div className="w-full max-w-sm text-center py-3 bg-indigo-500/10 border border-indigo-500/20 text-indigo-500 dark:text-[#00B4D8] font-extrabold uppercase rounded-2xl text-xl tracking-widest shadow-sm font-sans">
-            {players[viewingIndex]?.name}
-          </div>
-
           <p className="text-xs text-muted text-center max-w-xs">
-            Pass the device to {players[viewingIndex]?.name}. Press and hold the card to privately view your secret role.
+            Pass the device and tap Flip Card to privately view your secret role (auto-hides in 5s).
           </p>
 
-          {/* Secure Card Container */}
-          <button
-            onMouseDown={() => setIsPressed(true)}
-            onMouseUp={() => setIsPressed(false)}
-            onMouseLeave={() => setIsPressed(false)}
-            onTouchStart={(e) => {
-              e.preventDefault();
-              setIsPressed(true);
-            }}
-            onTouchEnd={() => setIsPressed(false)}
-            onKeyDown={(e) => {
-              if (e.key === " " || e.key === "Enter") {
-                e.preventDefault();
-                setIsPressed(true);
-              }
-            }}
-            onKeyUp={(e) => {
-              if (e.key === " " || e.key === "Enter") {
-                setIsPressed(false);
-              }
-            }}
-            className={`w-full max-w-sm h-80 rounded-2xl flex flex-col items-center justify-center gap-4 border select-none transition-all duration-300 cursor-pointer outline-none focus:ring-2 focus:ring-indigo-500/50 ${
-              isPressed
-                ? "bg-surface border-subtle shadow-lg shadow-indigo-500/5 scale-98"
-                : "bg-[#FF4D6D] border-[#FF4D6D]/40 text-white shadow-lg shadow-[#FF4D6D]/15 hover:shadow-[#FF4D6D]/30 hover:-translate-y-1"
-            }`}
-          >
-            {isPressed ? (
-              <div className="flex flex-col items-center gap-4 animate-fade-in px-4 text-center">
-                <span className="text-[10px] font-bold text-indigo-500 dark:text-[#00B4D8] uppercase tracking-widest font-mono">
-                  Your Role
+          {/* 3D Flip Card */}
+          <div className="w-full max-w-sm h-80" style={{ perspective: "1000px" }}>
+            <button
+              type="button"
+              onClick={toggleCardFlip}
+              aria-label={isCardFlipped ? "Hide card" : `Flip card for ${players[viewingIndex].name}`}
+              aria-pressed={isCardFlipped}
+              className="relative w-full h-full cursor-pointer outline-none focus:ring-2 focus:ring-indigo-500/50 rounded-2xl"
+              style={{
+                transformStyle: "preserve-3d",
+                transition: "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)",
+                transform: isCardFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
+              }}
+            >
+              {/* Front Face (Hidden) */}
+              <div
+                className="absolute inset-0 rounded-2xl flex flex-col items-center justify-center gap-3 border bg-[#FF4D6D] border-[#FF4D6D]/40 text-white shadow-lg shadow-[#FF4D6D]/15 hover:shadow-[#FF4D6D]/30 transition-shadow px-5 text-center"
+                style={{ backfaceVisibility: "hidden" }}
+              >
+                <span className="text-[10px] font-mono font-semibold text-white/90 uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-black/15 border border-white/20">
+                  Player {viewingIndex + 1} of {players.length}
                 </span>
-                <span className={`text-4xl md:text-5xl font-black uppercase tracking-wider filter drop-shadow-sm ${
-                  players[viewingIndex]?.role === "Mafia" ? "text-rose-650 dark:text-[#FF4D6D]" : "text-foreground"
-                }`}>
-                  {players[viewingIndex]?.role.toUpperCase()}
-                </span>
-                
-                {/* Description details */}
-                <div className="p-3 bg-background border border-subtle rounded-xl text-xs max-w-[240px] text-secondary">
-                  {players[viewingIndex]?.role === "Mafia" && (
-                    <p className="text-rose-600 dark:text-[#FF4D6D] font-bold">You are the threat. Work with fellow Mafia to eliminate citizens at night.</p>
-                  )}
-                  {players[viewingIndex]?.role === "Doctor" && (
-                    <p className="text-cyan-600 dark:text-[#00B4D8] font-bold">You are the shield. Choose a player to protect every night.</p>
-                  )}
-                  {players[viewingIndex]?.role === "Detective" && (
-                    <p className="text-purple-650 dark:text-purple-400 font-bold">You are the eye. Inspect a player every night to identify criminals.</p>
-                  )}
-                  {players[viewingIndex]?.role === "Citizen" && (
-                    <p className="text-slate-500 font-semibold">You are the town. Share info, discuss, and vote out the Mafia during the day.</p>
-                  )}
-                </div>
-                <span className="text-[9px] text-muted italic mt-2">
-                  Release to hide role
-                </span>
-              </div>
-            ) : (
-              <div className="flex flex-col items-center gap-3 text-center text-white">
-                <div className="w-20 h-20 rounded-full bg-black/10 flex items-center justify-center border border-white/20">
-                  <svg className="w-11 h-11" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                <div className="w-16 h-16 rounded-full bg-black/15 flex items-center justify-center border border-white/25">
+                  <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                   </svg>
                 </div>
-                <span className="text-xs font-semibold text-white mt-2">
-                  Press & Hold to Reveal
+                <span className="text-2xl sm:text-3xl font-extrabold uppercase tracking-wider text-white drop-shadow-sm truncate max-w-full">
+                  {players[viewingIndex].name}
+                </span>
+                <span className="mt-1 px-5 py-2 rounded-xl bg-black/20 border border-white/30 text-xs font-bold text-white tracking-wide">
+                  🔄 Flip Card
                 </span>
               </div>
+
+              {/* Back Face (Revealed — secret role only mounted while flipped) */}
+              <div
+                className={`absolute inset-0 rounded-2xl flex flex-col items-center justify-center gap-2.5 border overflow-hidden px-4 text-center ${
+                  players[viewingIndex].role === "Mafia"
+                    ? "bg-rose-500/10 border-rose-500/40 shadow-lg shadow-rose-500/10"
+                    : players[viewingIndex].role === "Doctor"
+                    ? "bg-cyan-500/10 border-cyan-500/40 shadow-lg shadow-cyan-500/10"
+                    : players[viewingIndex].role === "Detective"
+                    ? "bg-purple-500/10 border-purple-500/40 shadow-lg shadow-purple-500/10"
+                    : "bg-surface border-subtle shadow-lg shadow-indigo-500/5"
+                }`}
+                style={{
+                  backfaceVisibility: "hidden",
+                  transform: "rotateY(180deg)",
+                }}
+              >
+                {isCardFlipped && (
+                  <>
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-secondary truncate max-w-full">
+                      {players[viewingIndex].name}
+                    </span>
+                    <span className="text-[10px] font-bold text-secondary uppercase tracking-widest font-mono">
+                      Your Role
+                    </span>
+                    <span
+                      className={`text-4xl md:text-5xl font-black uppercase tracking-wider filter drop-shadow-sm ${
+                        players[viewingIndex].role === "Mafia"
+                          ? "text-rose-500"
+                          : players[viewingIndex].role === "Doctor"
+                          ? "text-cyan-500"
+                          : players[viewingIndex].role === "Detective"
+                          ? "text-purple-500"
+                          : "text-foreground"
+                      }`}
+                    >
+                      {players[viewingIndex].role.toUpperCase()}
+                    </span>
+
+                    {/* Role description */}
+                    <div className="p-3 bg-background/80 border border-subtle rounded-xl text-xs max-w-[240px] text-secondary">
+                      {players[viewingIndex].role === "Mafia" && (
+                        <p className="text-rose-500 font-semibold">You are the threat. Work with fellow Mafia to eliminate citizens at night.</p>
+                      )}
+                      {players[viewingIndex].role === "Doctor" && (
+                        <p className="text-cyan-500 font-semibold">You are the shield. Choose a player to protect every night.</p>
+                      )}
+                      {players[viewingIndex].role === "Detective" && (
+                        <p className="text-purple-500 font-semibold">You are the eye. Inspect a player every night to identify criminals.</p>
+                      )}
+                      {players[viewingIndex].role === "Citizen" && (
+                        <p className="text-secondary font-semibold">You are the town. Share info, discuss, and vote out the Mafia during the day.</p>
+                      )}
+                    </div>
+
+                    <span className="text-[11px] font-medium text-secondary mt-1">
+                      Auto-hides in <span className="font-mono font-bold text-foreground">{autoHideSeconds}s</span> • Tap to hide
+                    </span>
+
+                    {/* 5-second countdown progress bar */}
+                    <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-subtle/40">
+                      <div
+                        className={`h-full ${
+                          players[viewingIndex].role === "Mafia"
+                            ? "bg-rose-500"
+                            : players[viewingIndex].role === "Doctor"
+                            ? "bg-cyan-500"
+                            : players[viewingIndex].role === "Detective"
+                            ? "bg-purple-500"
+                            : "bg-indigo-500"
+                        }`}
+                        style={{
+                          width: `${(autoHideSeconds / 5) * 100}%`,
+                          transition: "width 1s linear",
+                        }}
+                      />
+                    </div>
+                  </>
+                )}
+              </div>
+            </button>
+          </div>
+
+          {/* Primary Flip Button */}
+          <button
+            type="button"
+            onClick={toggleCardFlip}
+            className="w-full max-w-sm py-2.5 rounded-xl border border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2"
+          >
+            {isCardFlipped ? (
+              <>
+                <span>🙈 Hide Card</span>
+                <span className="font-mono text-[11px] opacity-80">({autoHideSeconds}s)</span>
+              </>
+            ) : (
+              <span>🔄 Flip Card to Reveal</span>
             )}
           </button>
 
-          {/* Action button below */}
-          <div className="mt-2">
+          {/* Previous / Next Navigation Buttons */}
+          <div className="w-full max-w-sm grid grid-cols-[120px_1fr] sm:grid-cols-2 gap-3 mt-1">
             <button
-              onClick={nextDistributionCard}
-              className="btn-primary px-8 flex items-center gap-2"
+              type="button"
+              onClick={prevDistributionCard}
+              disabled={viewingIndex === 0}
+              className="py-3 px-3 rounded-xl border border-subtle bg-surface hover:border-indigo-500/40 text-xs sm:text-sm font-semibold text-secondary hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
-              {viewingIndex < players.length - 1 ? "Next Player" : "Start Night Phase"}
+              <svg
+                className="w-4 h-4 shrink-0"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth="2.5"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+              </svg>
+              <span>Previous</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={nextDistributionCard}
+              className="btn-primary py-3 px-3 text-xs sm:text-sm flex items-center justify-center gap-1.5 whitespace-nowrap"
+            >
+              {viewingIndex < players.length - 1 ? (
+                <>
+                  <span>Next Player</span>
+                  <svg
+                    className="w-4 h-4 shrink-0"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                  </svg>
+                </>
+              ) : (
+                "Start Night Phase"
+              )}
             </button>
           </div>
         </div>

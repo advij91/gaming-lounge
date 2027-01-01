@@ -466,16 +466,8 @@ export default function ImposterGame({ playerName, setPlayerName, hydrated }: Im
       {/* ── 2. Viewing Phase ── */}
       {phase === "viewing" && playerRoles[viewingIndex] && (
         <div className="flex-1 flex flex-col items-center gap-4 fade-in-up py-2">
-          {/* Player Name Header */}
-          <div className="w-full max-w-sm text-center py-3 px-4 bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 font-extrabold uppercase rounded-2xl text-xl tracking-widest shadow-sm flex flex-col items-center gap-0.5">
-            <span className="text-[10px] font-mono font-semibold text-muted tracking-wider">
-              Player {viewingIndex + 1} of {playerRoles.length}
-            </span>
-            <span className="truncate max-w-full">{playerRoles[viewingIndex].name}</span>
-          </div>
-
           <p className="text-xs text-muted text-center max-w-xs">
-            Pass the device to {playerRoles[viewingIndex].name}. Tap Flip Card to privately view your word (auto-hides in 5s).
+            Pass the device and tap Flip Card to privately view your word (auto-hides in 5s).
           </p>
 
           {/* 3D Flip Card */}
@@ -483,7 +475,7 @@ export default function ImposterGame({ playerName, setPlayerName, hydrated }: Im
             <button
               type="button"
               onClick={toggleCardFlip}
-              aria-label={isCardFlipped ? "Hide card" : "Flip card to reveal"}
+              aria-label={isCardFlipped ? "Hide card" : `Flip card for ${playerRoles[viewingIndex].name}`}
               aria-pressed={isCardFlipped}
               className="relative w-full h-full cursor-pointer outline-none focus:ring-2 focus:ring-indigo-500/50 rounded-2xl"
               style={{
@@ -494,12 +486,15 @@ export default function ImposterGame({ playerName, setPlayerName, hydrated }: Im
             >
               {/* Front Face (Hidden) */}
               <div
-                className="absolute inset-0 rounded-2xl flex flex-col items-center justify-center gap-4 border bg-surface border-subtle hover:border-indigo-500/40 text-secondary transition-colors"
+                className="absolute inset-0 rounded-2xl flex flex-col items-center justify-center gap-3 border bg-surface border-subtle hover:border-indigo-500/40 text-secondary transition-colors px-5 text-center"
                 style={{ backfaceVisibility: "hidden" }}
               >
-                <div className="w-24 h-24 rounded-full bg-subtle/30 flex items-center justify-center border border-subtle/50 text-dimmed/40">
+                <span className="text-[10px] font-mono font-semibold text-muted uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-background/60 border border-subtle">
+                  Player {viewingIndex + 1} of {playerRoles.length}
+                </span>
+                <div className="w-16 h-16 rounded-full bg-subtle/30 flex items-center justify-center border border-subtle/50 text-dimmed/40">
                   <svg
-                    className="w-14 h-14"
+                    className="w-9 h-9"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -512,14 +507,17 @@ export default function ImposterGame({ playerName, setPlayerName, hydrated }: Im
                     />
                   </svg>
                 </div>
-                <span className="px-5 py-2 rounded-xl bg-indigo-500/15 border border-indigo-500/35 text-xs font-bold text-indigo-300 tracking-wide">
+                <span className="text-2xl sm:text-3xl font-extrabold uppercase tracking-wider text-indigo-300 truncate max-w-full">
+                  {playerRoles[viewingIndex].name}
+                </span>
+                <span className="mt-1 px-5 py-2 rounded-xl bg-indigo-500/15 border border-indigo-500/35 text-xs font-bold text-indigo-300 tracking-wide">
                   🔄 Flip Card
                 </span>
               </div>
 
               {/* Back Face (Revealed — secret text only mounted while flipped) */}
               <div
-                className={`absolute inset-0 rounded-2xl flex flex-col items-center justify-center gap-3 border overflow-hidden px-4 text-center ${
+                className={`absolute inset-0 rounded-2xl flex flex-col items-center justify-center gap-2.5 border overflow-hidden px-4 text-center ${
                   playerRoles[viewingIndex]?.role === "IMPOSTER"
                     ? "bg-rose-500/10 border-rose-500/40 shadow-lg shadow-rose-500/10"
                     : "bg-indigo-500/10 border-indigo-500/40 shadow-lg shadow-indigo-500/10"
@@ -531,6 +529,10 @@ export default function ImposterGame({ playerName, setPlayerName, hydrated }: Im
               >
                 {isCardFlipped && (
                   <>
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-secondary truncate max-w-full">
+                      {playerRoles[viewingIndex].name}
+                    </span>
+
                     {playerRoles[viewingIndex]?.role === "IMPOSTER" ? (
                       <>
                         <span className="text-[10px] font-bold text-rose-500 uppercase tracking-widest">
@@ -602,7 +604,7 @@ export default function ImposterGame({ playerName, setPlayerName, hydrated }: Im
           </button>
 
           {/* Previous / Next Navigation Buttons */}
-          <div className="w-full max-w-sm grid grid-cols-2 gap-3 mt-1">
+          <div className="w-full max-w-sm grid grid-cols-[120px_1fr] sm:grid-cols-2 gap-3 mt-1">
             <button
               type="button"
               onClick={prevPlayer}
