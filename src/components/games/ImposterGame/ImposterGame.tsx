@@ -21,8 +21,10 @@ export default function ImposterGame({ playerName, setPlayerName, hydrated }: Im
   const [phase, setPhase] = useState<GamePhase>("setup");
   const [players, setPlayers] = useState<string[]>([]);
   const [imposterCount, setImposterCount] = useState<number>(1);
+  const [giveImposterHint, setGiveImposterHint] = useState<boolean>(false);
   const [category, setCategory] = useState<string>("");
   const [secretWord, setSecretWord] = useState<string>("");
+  const [hintWord, setHintWord] = useState<string>("");
   const [playerRoles, setPlayerRoles] = useState<PlayerRole[]>([]);
   const [viewingIndex, setViewingIndex] = useState<number>(0);
   const [isPressed, setIsPressed] = useState<boolean>(false);
@@ -46,8 +48,10 @@ export default function ImposterGame({ playerName, setPlayerName, hydrated }: Im
           if (parsed.phase) setPhase(parsed.phase);
           if (parsed.players) setPlayers(parsed.players);
           if (parsed.imposterCount) setImposterCount(parsed.imposterCount);
+          if (parsed.giveImposterHint !== undefined) setGiveImposterHint(Boolean(parsed.giveImposterHint));
           if (parsed.category) setCategory(parsed.category);
           if (parsed.secretWord) setSecretWord(parsed.secretWord);
+          if (parsed.hintWord) setHintWord(parsed.hintWord);
           if (parsed.playerRoles) setPlayerRoles(parsed.playerRoles);
           if (parsed.viewingIndex !== undefined) setViewingIndex(parsed.viewingIndex);
           if (parsed.timerSeconds !== undefined) setTimerSeconds(parsed.timerSeconds);
@@ -68,8 +72,10 @@ export default function ImposterGame({ playerName, setPlayerName, hydrated }: Im
         phase,
         players,
         imposterCount,
+        giveImposterHint,
         category,
         secretWord,
+        hintWord,
         playerRoles,
         viewingIndex,
         timerSeconds,
@@ -82,8 +88,10 @@ export default function ImposterGame({ playerName, setPlayerName, hydrated }: Im
     phase,
     players,
     imposterCount,
+    giveImposterHint,
     category,
     secretWord,
+    hintWord,
     playerRoles,
     viewingIndex,
     timerSeconds,
@@ -173,7 +181,7 @@ export default function ImposterGame({ playerName, setPlayerName, hydrated }: Im
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ usedWords }),
+        body: JSON.stringify({ usedWords, includeHint: giveImposterHint }),
       });
 
       if (!res.ok) {
@@ -183,6 +191,11 @@ export default function ImposterGame({ playerName, setPlayerName, hydrated }: Im
       const newWord = data.word.toUpperCase();
       setCategory(data.category);
       setSecretWord(newWord);
+      setHintWord(
+        giveImposterHint && typeof data.hint === "string" && data.hint.trim().length > 0
+          ? data.hint.trim().toUpperCase()
+          : ""
+      );
 
       // Add to used words, keeping it unique and capped at 200
       const updatedUsedWords = [...usedWords.filter((w) => w.toUpperCase() !== newWord), newWord];
@@ -241,6 +254,7 @@ export default function ImposterGame({ playerName, setPlayerName, hydrated }: Im
     setTimerSeconds(0);
     setViewingIndex(0);
     setIsPressed(false);
+    setHintWord("");
     setErrorMsg("");
   };
 
@@ -339,6 +353,42 @@ export default function ImposterGame({ playerName, setPlayerName, hydrated }: Im
                 </span>
               </div>
 
+              <div className="h-px bg-subtle/60" />
+
+              {/* Imposter Hint Word Toggle */}
+              <div className="flex flex-col gap-2">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={giveImposterHint}
+                  onClick={() => setGiveImposterHint((prev) => !prev)}
+                  className={`flex items-center justify-between gap-2 p-2.5 rounded-xl border transition-all cursor-pointer ${
+                    giveImposterHint
+                      ? "bg-indigo-500/10 border-indigo-500/40 text-foreground"
+                      : "bg-surface border-subtle text-secondary hover:border-indigo-500/30"
+                  }`}
+                >
+                  <span className="text-[11px] font-semibold text-left">
+                    Hint Word
+                  </span>
+                  <div
+                    className={`w-9 h-5 shrink-0 rounded-full p-0.5 transition-colors flex items-center ${
+                      giveImposterHint ? "bg-indigo-500" : "bg-subtle"
+                    }`}
+                  >
+                    <div
+                      className={`w-4 h-4 rounded-full bg-white shadow-sm transition-transform ${
+                        giveImposterHint ? "translate-x-4" : "translate-x-0"
+                      }`}
+                    />
+                  </div>
+                </button>
+                <span className="text-[9px] text-muted leading-snug">
+                  {giveImposterHint
+                    ? "Imposter gets an AI-suggested 1-word clue on their card (offline fallback if unavailable)"
+                    : "Imposter only sees their role with no clue"}
+                </span>
+              </div>
             </div>
           </div>
 
@@ -413,6 +463,16 @@ export default function ImposterGame({ playerName, setPlayerName, hydrated }: Im
                     <span className="text-4xl md:text-5xl font-black uppercase tracking-wider text-rose-800 dark:text-rose-200 filter drop-shadow-sm">
                       IMPOSTER
                     </span>
+                    {giveImposterHint && hintWord && (
+                      <div className="mt-1 px-4 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 flex flex-col items-center gap-0.5">
+                        <span className="text-[9px] font-bold uppercase tracking-widest text-secondary">
+                          Hint Word
+                        </span>
+                        <span className="text-lg md:text-xl font-mono font-extrabold uppercase tracking-wider text-foreground">
+                          {hintWord}
+                        </span>
+                      </div>
+                    )}
                     <span className="text-[9px] text-rose-600/80 dark:text-rose-400/80 italic mt-2">
                       Release to hide role
                     </span>
@@ -564,6 +624,11 @@ export default function ImposterGame({ playerName, setPlayerName, hydrated }: Im
             <h3 className="text-lg font-bold text-foreground">Round Results</h3>
             <p className="text-xs text-muted">
               Word: <span className="text-indigo-400 font-semibold">{secretWord}</span> | Category: <span className="text-indigo-400 font-semibold">{category}</span>
+              {giveImposterHint && hintWord && (
+                <>
+                  {" "}| Hint: <span className="text-indigo-400 font-semibold">{hintWord}</span>
+                </>
+              )}
             </p>
           </div>
 
